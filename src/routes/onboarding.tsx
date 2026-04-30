@@ -259,6 +259,12 @@ function Onboarding() {
               </button>
             )}
           </div>
+
+          {step === STEPS.length - 1 && analyzeError && (
+            <p className="mt-4 text-sm font-medium text-destructive animate-in fade-in slide-in-from-bottom-1 duration-300">
+              {analyzeError}
+            </p>
+          )}
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
