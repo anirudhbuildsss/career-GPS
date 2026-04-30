@@ -608,31 +608,41 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
         Rate your current level.
       </h2>
       <p className="mt-2 text-muted-foreground">
-        We'll compare it with real market expectations.
+        We'll compare it with real market expectations for{" "}
+        <span className="font-medium text-foreground">{form.goal || "your role"}</span>.
       </p>
 
-      <div className="mt-8 grid gap-4">
-        {skills.map(([name, value]) => (
-          <div
-            key={name}
-            className="rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/40 hover:shadow-soft"
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-base font-semibold">{name}</span>
-              <span className="text-xs font-medium text-muted-foreground">{FEEDBACK[value]}</span>
+      {skills.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-border bg-background/60 p-8 text-center">
+          <p className="text-sm font-medium">Pick a role first.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Skills are tailored to the role you choose in Step 1.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-4">
+          {skills.map(([name, value]) => (
+            <div
+              key={name}
+              className="rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/40 hover:shadow-soft"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-display text-base font-semibold">{name}</span>
+                <span className="text-xs font-medium text-muted-foreground">{FEEDBACK[value]}</span>
+              </div>
+              <Slider
+                value={[value]}
+                min={0}
+                max={4}
+                step={1}
+                onValueChange={([v]) =>
+                  setForm({ ...form, skills: { ...form.skills, [name]: v } })
+                }
+              />
             </div>
-            <Slider
-              value={[value]}
-              min={0}
-              max={4}
-              step={1}
-              onValueChange={([v]) =>
-                setForm({ ...form, skills: { ...form.skills, [name]: v } })
-              }
-            />
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
