@@ -24,22 +24,57 @@ const skills: Skill[] = [
   { name: "Git & Deployment", you: 3, market: 3 },
 ];
 
-const reasons = [
+type Reason = {
+  title: string;
+  detail: string;
+  explanation: string;
+  tips: string[];
+};
+
+const reasons: Reason[] = [
   {
     title: "Projects don't show real-world backend systems",
     detail: "Tutorials and clones don't signal production thinking.",
+    explanation:
+      "Recruiters scan for systems built under realistic constraints — auth, persistence, error handling, deploys. Cloned tutorials look identical across thousands of resumes and signal that you can follow steps, not design them.",
+    tips: [
+      "Build one project with real users (even 5) and write down the decisions you made.",
+      "Add auth, a database, background jobs, and a deployed URL — not just a localhost demo.",
+      "Document trade-offs in the README: what you tried, what failed, what you'd change.",
+    ],
   },
   {
     title: "No use of frameworks",
     detail: "Django, Express, or Spring are expected baseline tools.",
+    explanation:
+      "Frameworks are the assumed starting point in almost every backend job posting. Without one in your stack, your resume gets filtered out before a human reads it.",
+    tips: [
+      "Pick one framework that matches your target stack and ship a project end-to-end.",
+      "Learn the framework's auth, ORM, middleware, and testing conventions.",
+      "List the framework version and what you built with it on your resume.",
+    ],
   },
   {
     title: "Resume lacks impact-based descriptions",
     detail: "Replace responsibilities with measurable outcomes.",
+    explanation:
+      "\"Worked on backend APIs\" tells a recruiter nothing. They're scanning for numbers, scope, and outcomes that prove you understand what 'good' looks like.",
+    tips: [
+      "Rewrite each bullet as: action → tool → measurable outcome.",
+      "Add numbers wherever possible: users, requests/sec, latency, cost saved.",
+      "Cut anything that sounds like a job description instead of a result.",
+    ],
   },
   {
     title: "Weak proof of problem-solving",
     detail: "No DSA portfolio, contest history, or system breakdowns.",
+    explanation:
+      "Backend interviews lean heavily on DSA and system design. Without visible practice or written breakdowns, recruiters assume you'll fail the technical loop.",
+    tips: [
+      "Solve 3–5 problems a week on LeetCode and track them publicly.",
+      "Write one system design breakdown per month on a blog or GitHub repo.",
+      "Add a 'Problem Solving' section to your resume linking to your work.",
+    ],
   },
 ];
 
