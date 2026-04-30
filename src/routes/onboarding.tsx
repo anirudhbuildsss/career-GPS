@@ -1,6 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Github, Loader2, Search, Upload } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Github,
+  Loader2,
+  Mail,
+  Search,
+  Upload,
+  X,
+} from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Slider } from "@/components/ui/slider";
 
@@ -8,7 +18,10 @@ export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
       { title: "Onboarding · CareerGPS" },
-      { name: "description", content: "Tell CareerGPS about your goal, background, work, and skills." },
+      {
+        name: "description",
+        content: "Tell CareerGPS about your goal, background, work, and skills.",
+      },
     ],
   }),
   component: Onboarding,
@@ -16,7 +29,10 @@ export const Route = createFileRoute("/onboarding")({
 
 const STORAGE_KEY = "careergps-onboarding";
 
+type Category = "Tech" | "Business" | "Creative" | "Operations";
+
 type Form = {
+  category: Category | "";
   goal: string;
   degree: string;
   college: string;
@@ -27,25 +43,61 @@ type Form = {
   skills: Record<string, number>;
 };
 
-const ROLE_SUGGESTIONS = [
-  "Backend Engineer",
-  "Frontend Engineer",
-  "Data Analyst",
-  "Data Scientist",
-  "Product Manager",
-  "ML Engineer",
-  "DevOps Engineer",
-  "Mobile Developer",
-  "UX Designer",
+const CATEGORIES: { key: Category; emoji: string; blurb: string }[] = [
+  { key: "Tech", emoji: "💻", blurb: "Engineering, data, AI" },
+  { key: "Business", emoji: "📊", blurb: "Product, marketing, sales" },
+  { key: "Creative", emoji: "🎨", blurb: "Design, writing, content" },
+  { key: "Operations", emoji: "⚙️", blurb: "PM, analyst, support" },
 ];
 
-const DEGREES = ["B.Tech / BE", "B.Sc", "BCA", "M.Tech / ME", "M.Sc", "MBA", "Other"];
-const TIERS = ["Tier 1 (IIT/NIT/IIIT)", "Tier 2", "Tier 3", "Other / Self-taught"];
-const EXPERIENCE = ["Student", "0–1 yrs", "1–3 yrs", "3–5 yrs", "5+ yrs"];
+const ROLES_BY_CATEGORY: Record<Category, string[]> = {
+  Tech: [
+    "Backend Engineer",
+    "Frontend Engineer",
+    "Full Stack Engineer",
+    "Data Analyst",
+    "Data Scientist",
+    "ML Engineer",
+    "Mobile Developer",
+    "DevOps Engineer",
+  ],
+  Business: [
+    "Product Manager",
+    "Marketing Manager",
+    "Sales Associate",
+    "Business Analyst",
+    "Growth Manager",
+    "Strategy Consultant",
+  ],
+  Creative: [
+    "UI/UX Designer",
+    "Graphic Designer",
+    "Product Designer",
+    "Content Writer",
+    "Video Editor",
+    "Brand Designer",
+  ],
+  Operations: [
+    "Operations Analyst",
+    "Project Manager",
+    "Customer Success",
+    "HR Associate",
+    "Supply Chain Analyst",
+  ],
+};
 
-const DEFAULT_SKILLS = ["Python", "DSA", "System Design", "Web Dev", "SQL"];
+const DEGREES = ["B.Tech / BE", "B.Sc", "B.Com", "BBA", "BCA", "BA", "M.Tech / ME", "M.Sc", "MBA", "Other"];
+const TIERS = ["Tier 1", "Tier 2", "Tier 3", "Unknown"];
+const EXPERIENCE = [
+  "No experience yet",
+  "Internship experience",
+  "Built projects / freelance work",
+];
+
+const DEFAULT_SKILLS = ["Communication", "Problem Solving", "Tools of your field", "Domain Knowledge", "Teamwork"];
 
 const initialForm: Form = {
+  category: "",
   goal: "",
   degree: "",
   college: "",
@@ -56,16 +108,16 @@ const initialForm: Form = {
   skills: Object.fromEntries(DEFAULT_SKILLS.map((s) => [s, 2])),
 };
 
-const STEPS = ["Goal", "Background", "Upload", "Skills"] as const;
+const STEPS = ["Goal", "Background", "Your work", "Skills"] as const;
 
 function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<Form>(initialForm);
   const [submitting, setSubmitting] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
   const hydrated = useRef(false);
 
-  // Load
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -74,14 +126,13 @@ function Onboarding() {
     hydrated.current = true;
   }, []);
 
-  // Save
   useEffect(() => {
     if (!hydrated.current) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
   }, [form]);
 
   const canNext = useMemo(() => {
-    if (step === 0) return form.goal.trim().length > 1;
+    if (step === 0) return form.category !== "" && form.goal.trim().length > 1;
     return true;
   }, [step, form]);
 
@@ -89,20 +140,23 @@ function Onboarding() {
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
   const submit = () => {
+    setShowAuth(true);
+  };
+
+  const proceedToAnalysis = () => {
     setSubmitting(true);
-    setTimeout(() => navigate({ to: "/analyzing" }), 400);
+    setTimeout(() => navigate({ to: "/analyzing" }), 300);
   };
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="relative mx-auto flex max-w-3xl flex-col px-6 pt-32 pb-20">
-        {/* Stepper */}
+      <main className="relative mx-auto flex max-w-3xl flex-col px-6 pt-24 pb-20">
         <Stepper step={step} />
 
-        <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-10">
+        <div className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-10">
           <div key={step} className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-            {step === 0 && <StepGoal form={form} setForm={setForm} onAdvance={next} />}
+            {step === 0 && <StepGoal form={form} setForm={setForm} />}
             {step === 1 && <StepBackground form={form} setForm={setForm} />}
             {step === 2 && <StepUpload form={form} setForm={setForm} />}
             {step === 3 && <StepSkills form={form} setForm={setForm} />}
@@ -144,6 +198,14 @@ function Onboarding() {
           Progress is saved automatically · You can come back anytime
         </p>
       </main>
+
+      {showAuth && (
+        <AuthModal
+          onClose={() => setShowAuth(false)}
+          onContinue={proceedToAnalysis}
+          loading={submitting}
+        />
+      )}
     </div>
   );
 }
@@ -164,7 +226,7 @@ function Stepper({ step }: { step: number }) {
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-2">
+      <div className="mt-3 hidden grid-cols-4 gap-2 sm:grid">
         {STEPS.map((label, i) => {
           const done = i < step;
           const active = i === step;
@@ -181,7 +243,9 @@ function Stepper({ step }: { step: number }) {
               >
                 {done ? <Check className="h-3 w-3" /> : i + 1}
               </span>
-              <span className={active ? "text-foreground font-medium" : "text-muted-foreground"}>{label}</span>
+              <span className={active ? "text-foreground font-medium" : "text-muted-foreground"}>
+                {label}
+              </span>
             </div>
           );
         })}
@@ -191,19 +255,19 @@ function Stepper({ step }: { step: number }) {
 }
 
 /* ---------- STEP 1: GOAL ---------- */
-function StepGoal({
-  form,
-  setForm,
-  onAdvance,
-}: {
-  form: Form;
-  setForm: (f: Form) => void;
-  onAdvance: () => void;
-}) {
+function StepGoal({ form, setForm }: { form: Form; setForm: (f: Form) => void }) {
   const [open, setOpen] = useState(false);
-  const filtered = ROLE_SUGGESTIONS.filter((r) =>
-    r.toLowerCase().includes(form.goal.toLowerCase()),
-  ).slice(0, 6);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const roles = form.category ? ROLES_BY_CATEGORY[form.category] : [];
+  const filtered = roles
+    .filter((r) => r.toLowerCase().includes(form.goal.toLowerCase()))
+    .slice(0, 6);
+
+  const pickCategory = (c: Category) => {
+    setForm({ ...form, category: c, goal: "" });
+    setTimeout(() => inputRef.current?.focus(), 50);
+  };
 
   return (
     <div>
@@ -211,59 +275,91 @@ function StepGoal({
         What role are you aiming for?
       </h2>
       <p className="mt-2 text-muted-foreground">
-        Be specific. "Engineer" is a vibe; "Backend Engineer" is a target.
+        Pick a field, then a role. Don't overthink it — you can change later.
       </p>
 
-      <div className="relative mt-8">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          autoFocus
-          value={form.goal}
-          onChange={(e) => {
-            setForm({ ...form, goal: e.target.value });
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          placeholder="e.g. Backend Engineer, Data Analyst, Product Manager"
-          className="w-full rounded-2xl border border-border bg-background py-4 pl-11 pr-4 text-base outline-none ring-primary/30 transition-all focus:ring-4"
-        />
-        {open && form.goal && filtered.length > 0 && (
-          <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-2xl border border-border bg-popover shadow-elegant animate-in fade-in slide-in-from-top-1">
-            {filtered.map((s) => (
+      <div className="mt-8">
+        <span className="mb-3 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          1. Pick a field
+        </span>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {CATEGORIES.map((c) => {
+            const active = form.category === c.key;
+            return (
               <button
-                key={s}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  setForm({ ...form, goal: s });
-                  setOpen(false);
-                  setTimeout(onAdvance, 250);
-                }}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-accent"
+                key={c.key}
+                onClick={() => pickCategory(c.key)}
+                className={`group rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 ${
+                  active
+                    ? "border-primary bg-primary/5 shadow-soft"
+                    : "border-border bg-background hover:border-primary/40"
+                }`}
               >
-                <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                {s}
+                <div className="text-2xl">{c.emoji}</div>
+                <div className="mt-2 font-display text-sm font-semibold">{c.key}</div>
+                <div className="text-[11px] text-muted-foreground">{c.blurb}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {form.category && (
+        <div className="mt-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+          <span className="mb-3 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            2. Pick a role
+          </span>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              ref={inputRef}
+              value={form.goal}
+              onChange={(e) => {
+                setForm({ ...form, goal: e.target.value });
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setTimeout(() => setOpen(false), 150)}
+              placeholder={`Search ${form.category.toLowerCase()} roles…`}
+              className="w-full rounded-2xl border border-border bg-background py-4 pl-11 pr-4 text-base outline-none ring-primary/30 transition-all focus:ring-4"
+            />
+            {open && filtered.length > 0 && (
+              <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-2xl border border-border bg-popover shadow-elegant animate-in fade-in slide-in-from-top-1">
+                {filtered.map((s) => (
+                  <button
+                    key={s}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setForm({ ...form, goal: s });
+                      setOpen(false);
+                    }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-accent"
+                  >
+                    <Search className="h-3.5 w-3.5 text-muted-foreground" />
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {roles.slice(0, 6).map((r) => (
+              <button
+                key={r}
+                onClick={() => setForm({ ...form, goal: r })}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:scale-[1.04] ${
+                  form.goal === r
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-card text-muted-foreground"
+                }`}
+              >
+                {r}
               </button>
             ))}
           </div>
-        )}
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {ROLE_SUGGESTIONS.slice(0, 5).map((r) => (
-          <button
-            key={r}
-            onClick={() => setForm({ ...form, goal: r })}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:scale-[1.04] ${
-              form.goal === r
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-border bg-card text-muted-foreground"
-            }`}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -275,11 +371,18 @@ function StepBackground({ form, setForm }: { form: Form; setForm: (f: Form) => v
       <h2 className="font-display text-3xl font-semibold tracking-tight">
         Tell us about your background
       </h2>
-      <p className="mt-2 text-muted-foreground">Quick fire. We don't keep score.</p>
+      <p className="mt-2 text-muted-foreground">
+        This helps us understand your starting point.
+      </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         <Field label="Degree">
-          <Select value={form.degree} onChange={(v) => setForm({ ...form, degree: v })} options={DEGREES} placeholder="Select degree" />
+          <Select
+            value={form.degree}
+            onChange={(v) => setForm({ ...form, degree: v })}
+            options={DEGREES}
+            placeholder="Select degree"
+          />
         </Field>
         <Field label="College">
           <input
@@ -290,10 +393,20 @@ function StepBackground({ form, setForm }: { form: Form; setForm: (f: Form) => v
           />
         </Field>
         <Field label="College Tier">
-          <Select value={form.tier} onChange={(v) => setForm({ ...form, tier: v })} options={TIERS} placeholder="Select tier" />
+          <Select
+            value={form.tier}
+            onChange={(v) => setForm({ ...form, tier: v })}
+            options={TIERS}
+            placeholder="Select tier"
+          />
         </Field>
-        <Field label="Experience">
-          <Select value={form.experience} onChange={(v) => setForm({ ...form, experience: v })} options={EXPERIENCE} placeholder="Select experience" />
+        <Field label="Where are you right now?">
+          <Select
+            value={form.experience}
+            onChange={(v) => setForm({ ...form, experience: v })}
+            options={EXPERIENCE}
+            placeholder="Select"
+          />
         </Field>
       </div>
     </div>
@@ -344,26 +457,14 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
   return (
     <div>
       <h2 className="font-display text-3xl font-semibold tracking-tight">
-        Show us what you've actually done
+        Show us what you've worked on
       </h2>
       <p className="mt-2 text-muted-foreground">
-        We use this to understand your real skill level (not just what you say).
+        This helps us understand your actual skill level.
       </p>
 
       <div className="mt-8 space-y-5">
-        <Field label="GitHub link">
-          <div className="relative">
-            <Github className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={form.github}
-              onChange={(e) => setForm({ ...form, github: e.target.value })}
-              placeholder="https://github.com/yourname"
-              className="w-full rounded-xl border border-border bg-background py-3 pl-11 pr-4 text-sm outline-none ring-primary/30 transition-all focus:ring-4"
-            />
-          </div>
-        </Field>
-
-        <Field label="Resume">
+        <Field label="Resume (optional)">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -375,7 +476,9 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
             <span className="text-sm font-medium">
               {form.resumeName || "Click to upload resume (PDF)"}
             </span>
-            <span className="text-xs text-muted-foreground">Optional · helps a lot though</span>
+            <span className="text-xs text-muted-foreground">
+              Don't have a resume yet? No problem.
+            </span>
             <input
               ref={fileRef}
               type="file"
@@ -388,14 +491,25 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
             />
           </button>
         </Field>
+
+        <Field label="GitHub / Portfolio link (optional)">
+          <div className="relative">
+            <Github className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={form.github}
+              onChange={(e) => setForm({ ...form, github: e.target.value })}
+              placeholder="https://github.com/yourname"
+              className="w-full rounded-xl border border-border bg-background py-3 pl-11 pr-4 text-sm outline-none ring-primary/30 transition-all focus:ring-4"
+            />
+          </div>
+        </Field>
       </div>
     </div>
   );
 }
 
 /* ---------- STEP 4: SKILLS ---------- */
-const FEEDBACK = ["Need to start", "Beginner", "Getting there", "Solid", "Strong"];
-const EMOJI = ["😬", "🌱", "🙂", "💪", "🔥"];
+const FEEDBACK = ["Just starting", "Beginner", "Getting there", "Solid", "Strong"];
 
 function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void }) {
   const skills = Object.entries(form.skills);
@@ -406,7 +520,7 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
         Rate your skills honestly
       </h2>
       <p className="mt-2 text-muted-foreground">
-        No right answers. This helps compare your perception vs reality.
+        There's no right answer. We'll compare this with real data.
       </p>
 
       <div className="mt-8 grid gap-4">
@@ -416,16 +530,8 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
             className="rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/40 hover:shadow-soft"
           >
             <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="text-xl transition-transform duration-300" style={{ transform: `scale(${1 + value * 0.05})` }}>
-                  {EMOJI[value]}
-                </span>
-                <span className="font-display text-base font-semibold">{name}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-medium text-muted-foreground">{FEEDBACK[value]}</span>
-                <Stars value={value + 1} />
-              </div>
+              <span className="font-display text-base font-semibold">{name}</span>
+              <span className="text-xs font-medium text-muted-foreground">{FEEDBACK[value]}</span>
             </div>
             <Slider
               value={[value]}
@@ -443,14 +549,80 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
   );
 }
 
-function Stars({ value }: { value: number }) {
+/* ---------- AUTH MODAL ---------- */
+function AuthModal({
+  onClose,
+  onContinue,
+  loading,
+}: {
+  onClose: () => void;
+  onContinue: () => void;
+  loading: boolean;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div className="flex gap-0.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={i <= value ? "text-primary" : "text-muted-foreground/30"}>
-          ★
-        </span>
-      ))}
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 px-4 backdrop-blur-sm animate-in fade-in duration-200 sm:items-center">
+      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-elegant animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
+        <button
+          onClick={onClose}
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label="Close"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[image:var(--gradient-primary)] text-primary-foreground shadow-glow">
+          <Check className="h-5 w-5" />
+        </div>
+
+        <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight">
+          Save your analysis
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Create an account to view and track your progress.
+        </p>
+
+        <div className="mt-6 space-y-2.5">
+          <button
+            onClick={onContinue}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2.5 rounded-full border border-border bg-background px-4 py-3 text-sm font-semibold transition-all hover:scale-[1.02] hover:bg-accent disabled:opacity-60"
+          >
+            <GoogleIcon /> Continue with Google
+          </button>
+          <button
+            onClick={onContinue}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-all hover:scale-[1.02] hover:shadow-elegant disabled:opacity-60"
+          >
+            <Mail className="h-4 w-4" /> Continue with Email
+          </button>
+        </div>
+
+        <button
+          onClick={onContinue}
+          disabled={loading}
+          className="mt-4 w-full text-center text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          Skip for now — just show me the results
+        </button>
+      </div>
     </div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden>
+      <path
+        fill="#EA4335"
+        d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"
+      />
+    </svg>
   );
 }

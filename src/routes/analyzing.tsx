@@ -34,6 +34,7 @@ function Analyzing() {
       if (elapsed >= total) {
         clearInterval(id);
         setDone(true);
+        setTimeout(() => navigate({ to: "/dashboard" }), 900);
       }
     }, 80);
     return () => clearInterval(id);
