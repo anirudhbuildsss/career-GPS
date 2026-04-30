@@ -122,11 +122,11 @@ function WeeklyPage() {
                   Smart nudge
                 </div>
                 <h3 className="mt-1 font-display text-lg font-semibold">
-                  You're learning, but not building enough.
+                  Foundation week — depth beats speed.
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  DSA progress is on track. Project work is slipping. Recruiters
-                  read projects first — flip the priority this week.
+                  Don't rush to projects yet. Lock in the fundamentals first —
+                  the rest of the roadmap compounds on top of them.
                 </p>
               </div>
             </div>
