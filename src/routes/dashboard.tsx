@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, AlertTriangle, XCircle, Clock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, AlertTriangle, XCircle, Clock, X, Lightbulb } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 export const Route = createFileRoute("/dashboard")({
