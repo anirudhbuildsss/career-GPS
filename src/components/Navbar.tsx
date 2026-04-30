@@ -1,10 +1,20 @@
-import { Link } from "@tanstack/react-router";
-import { Compass } from "lucide-react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { Compass, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+
+  // Hide "Get Started" once user has entered the flow
+  const inFlow =
+    pathname.startsWith("/onboarding") ||
+    pathname.startsWith("/analyzing") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/paths") ||
+    pathname.startsWith("/roadmap") ||
+    pathname.startsWith("/weekly");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -31,12 +41,23 @@ export function Navbar() {
           </span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link
-            to="/onboarding"
-            className="hidden sm:inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-[1.03] hover:shadow-elegant"
-          >
-            Get Started
-          </Link>
+          {!inFlow && (
+            <Link
+              to="/onboarding"
+              className="hidden sm:inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-[1.03] hover:shadow-elegant"
+            >
+              Get Started
+            </Link>
+          )}
+          {inFlow && (
+            <button
+              type="button"
+              aria-label="Profile"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-all hover:scale-[1.05] hover:text-foreground"
+            >
+              <User className="h-4 w-4" />
+            </button>
+          )}
           <ThemeToggle />
         </div>
       </div>

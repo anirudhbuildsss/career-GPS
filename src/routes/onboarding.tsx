@@ -4,12 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Github,
   Loader2,
   Mail,
   Search,
-  Upload,
-  X,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Slider } from "@/components/ui/slider";
@@ -94,7 +91,43 @@ const EXPERIENCE = [
   "Built projects / freelance work",
 ];
 
-const DEFAULT_SKILLS = ["Communication", "Problem Solving", "Tools of your field", "Domain Knowledge", "Teamwork"];
+const DEFAULT_SKILLS = ["Communication", "Problem Solving", "Domain Knowledge", "Teamwork"];
+
+// Skills mapped per role — load only after role is selected
+const SKILLS_BY_ROLE: Record<string, string[]> = {
+  "Backend Engineer": ["DSA", "APIs", "Databases", "System Design"],
+  "Frontend Engineer": ["HTML/CSS", "JavaScript", "React", "UI Fundamentals"],
+  "Full Stack Engineer": ["Frontend Basics", "Backend Basics", "Databases", "Deployment"],
+  "Data Analyst": ["SQL", "Excel", "Data Visualization", "Statistics"],
+  "Data Scientist": ["Python", "Statistics", "Machine Learning", "SQL"],
+  "ML Engineer": ["Python", "ML Algorithms", "Deep Learning", "MLOps"],
+  "Mobile Developer": ["Mobile Frameworks", "UI Design", "APIs", "App Deployment"],
+  "DevOps Engineer": ["Linux", "CI/CD", "Cloud (AWS/GCP)", "Docker/Kubernetes"],
+
+  "Product Manager": ["Product Sense", "User Research", "Analytics", "Communication"],
+  "Marketing Manager": ["Brand Strategy", "Content", "SEO/SEM", "Analytics"],
+  "Sales Associate": ["Outreach", "Negotiation", "CRM Tools", "Communication"],
+  "Business Analyst": ["Excel", "SQL", "Data Visualization", "Requirements Gathering"],
+  "Growth Manager": ["Funnel Analysis", "Experimentation", "SEO", "Analytics"],
+  "Strategy Consultant": ["Problem Structuring", "Market Research", "Excel", "Storytelling"],
+
+  "UI/UX Designer": ["UI Design", "UX Research", "Figma / Tools", "Portfolio Quality"],
+  "Graphic Designer": ["Typography", "Layout", "Adobe Suite", "Portfolio Quality"],
+  "Product Designer": ["UI Design", "UX Research", "Prototyping", "Design Systems"],
+  "Content Writer": ["Writing Quality", "SEO Basics", "Research", "Editing"],
+  "Video Editor": ["Editing Tools", "Storytelling", "Motion Basics", "Portfolio"],
+  "Brand Designer": ["Identity Design", "Typography", "Adobe Suite", "Portfolio"],
+
+  "Operations Analyst": ["Excel", "SQL", "Process Mapping", "Communication"],
+  "Project Manager": ["Planning", "Stakeholder Mgmt", "Tools (Jira/Asana)", "Communication"],
+  "Customer Success": ["Communication", "CRM Tools", "Problem Solving", "Empathy"],
+  "HR Associate": ["Communication", "Recruiting Basics", "HR Tools", "Empathy"],
+  "Supply Chain Analyst": ["Excel", "SQL", "Logistics Basics", "Process Analysis"],
+};
+
+function skillsForRole(role: string): string[] {
+  return SKILLS_BY_ROLE[role] ?? DEFAULT_SKILLS;
+}
 
 const initialForm: Form = {
   category: "",
@@ -105,7 +138,7 @@ const initialForm: Form = {
   experience: "",
   github: "",
   resumeName: "",
-  skills: Object.fromEntries(DEFAULT_SKILLS.map((s) => [s, 2])),
+  skills: {},
 };
 
 const STEPS = ["Goal", "Background", "Work", "Skills"] as const;
@@ -131,8 +164,33 @@ function Onboarding() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
   }, [form]);
 
+  // Load skills when role is selected (and not yet populated for that role)
+  useEffect(() => {
+    if (!form.goal) return;
+    const expected = skillsForRole(form.goal);
+    const current = Object.keys(form.skills);
+    const sameSet =
+      current.length === expected.length &&
+      expected.every((s) => current.includes(s));
+    if (!sameSet) {
+      setForm((f) => ({
+        ...f,
+        skills: Object.fromEntries(expected.map((s) => [s, f.skills[s] ?? 2])),
+      }));
+    }
+  }, [form.goal]);
+
+  const [analyzeError, setAnalyzeError] = useState("");
+
   const canNext = useMemo(() => {
     if (step === 0) return form.category !== "" && form.goal.trim().length > 1;
+    if (step === 1)
+      return (
+        form.degree.trim() !== "" &&
+        (form.college.trim() !== "" || form.tier !== "" || form.experience !== "")
+      );
+    if (step === 2) return true; // optional
+    if (step === 3) return Object.keys(form.skills).length > 0;
     return true;
   }, [step, form]);
 
@@ -140,6 +198,12 @@ function Onboarding() {
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
   const submit = () => {
+    // Prevent empty analysis
+    if (!form.goal || Object.keys(form.skills).length === 0) {
+      setAnalyzeError("Please complete required fields: role and at least one skill rating.");
+      return;
+    }
+    setAnalyzeError("");
     setShowAuth(true);
   };
 
@@ -183,8 +247,8 @@ function Onboarding() {
             ) : (
               <button
                 onClick={submit}
-                disabled={submitting}
-                className="group inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-primary)] px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-elegant transition-all hover:scale-[1.03] hover:shadow-glow disabled:opacity-70"
+                disabled={submitting || !canNext}
+                className="group inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-primary)] px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-elegant transition-all hover:scale-[1.03] hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Analyze My Profile
@@ -192,6 +256,12 @@ function Onboarding() {
               </button>
             )}
           </div>
+
+          {step === STEPS.length - 1 && analyzeError && (
+            <p className="mt-4 text-sm font-medium text-destructive animate-in fade-in slide-in-from-bottom-1 duration-300">
+              {analyzeError}
+            </p>
+          )}
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
@@ -480,7 +550,7 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
       </p>
 
       <div className="mt-8 space-y-5">
-        <Field label="Upload Resume">
+        <Field label="Upload Resume / CV">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -488,10 +558,10 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
           >
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">
-                {form.resumeName || "Choose a PDF file"}
+                {form.resumeName || "Choose a Resume or CV file"}
               </span>
               <span className="text-xs text-muted-foreground">
-                PDF, DOC, or DOCX
+                PDF, DOC, or DOCX · either a resume or a CV works
               </span>
             </span>
             <span className="shrink-0 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold">
@@ -535,38 +605,48 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
         Rate your current level.
       </h2>
       <p className="mt-2 text-muted-foreground">
-        We'll compare it with real market expectations.
+        We'll compare it with real market expectations for{" "}
+        <span className="font-medium text-foreground">{form.goal || "your role"}</span>.
       </p>
 
-      <div className="mt-8 grid gap-4">
-        {skills.map(([name, value]) => (
-          <div
-            key={name}
-            className="rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/40 hover:shadow-soft"
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-base font-semibold">{name}</span>
-              <span className="text-xs font-medium text-muted-foreground">{FEEDBACK[value]}</span>
+      {skills.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-border bg-background/60 p-8 text-center">
+          <p className="text-sm font-medium">Pick a role first.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Skills are tailored to the role you choose in Step 1.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-4">
+          {skills.map(([name, value]) => (
+            <div
+              key={name}
+              className="rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/40 hover:shadow-soft"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-display text-base font-semibold">{name}</span>
+                <span className="text-xs font-medium text-muted-foreground">{FEEDBACK[value]}</span>
+              </div>
+              <Slider
+                value={[value]}
+                min={0}
+                max={4}
+                step={1}
+                onValueChange={([v]) =>
+                  setForm({ ...form, skills: { ...form.skills, [name]: v } })
+                }
+              />
             </div>
-            <Slider
-              value={[value]}
-              min={0}
-              max={4}
-              step={1}
-              onValueChange={([v]) =>
-                setForm({ ...form, skills: { ...form.skills, [name]: v } })
-              }
-            />
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-/* ---------- AUTH MODAL ---------- */
+/* ---------- AUTH GATE (FULL SCREEN) ---------- */
 function AuthModal({
-  onClose,
+  onClose: _onClose,
   onContinue,
   loading,
 }: {
@@ -574,35 +654,25 @@ function AuthModal({
   onContinue: () => void;
   loading: boolean;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
+  // No close, no escape — auth is required to view analysis.
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 px-4 backdrop-blur-sm animate-in fade-in duration-200 sm:items-center">
-      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-elegant animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Close"
-        >
-          <X className="h-4 w-4" />
-        </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background px-6 animate-in fade-in duration-300">
+      <div className="absolute inset-0 bg-[image:var(--gradient-hero)]" />
+      <div className="absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[120px]" />
 
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[image:var(--gradient-primary)] text-primary-foreground shadow-glow">
-          <Check className="h-5 w-5" />
+      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card/90 p-8 text-center shadow-elegant backdrop-blur-xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-500 sm:p-10">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[image:var(--gradient-primary)] text-primary-foreground shadow-glow">
+          <Check className="h-6 w-6" />
         </div>
 
-        <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight">
-          Save your analysis
+        <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight">
+          Create your account to see your analysis
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create an account to access your results and track your progress.
+        <p className="mt-2 text-sm text-muted-foreground">
+          Your results are ready. Create an account to view and track your progress.
         </p>
 
-        <div className="mt-6 space-y-2.5">
+        <div className="mt-7 space-y-2.5 text-left">
           <button
             onClick={onContinue}
             disabled={loading}
@@ -618,6 +688,10 @@ function AuthModal({
             <Mail className="h-4 w-4" /> Continue with Email
           </button>
         </div>
+
+        <p className="mt-6 text-xs text-muted-foreground">
+          We use your account to save and sync your roadmap across devices.
+        </p>
       </div>
     </div>
   );
