@@ -187,9 +187,11 @@ function Onboarding() {
     if (step === 1)
       return (
         form.degree.trim() !== "" &&
-        (form.college.trim() !== "" || form.tier !== "" || form.experience !== "")
+        form.college.trim() !== "" &&
+        form.tier !== "" &&
+        form.experience !== ""
       );
-    if (step === 2) return true; // optional
+    if (step === 2) return form.resumeName.trim() !== "" && form.github.trim() !== "";
     if (step === 3) return Object.keys(form.skills).length > 0;
     return true;
   }, [step, form]);
