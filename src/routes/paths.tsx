@@ -84,11 +84,10 @@ function PathsPage() {
             <Sparkles className="h-3.5 w-3.5" /> Three paths, ranked for you
           </div>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-            Pick a path. Then we'll build the plan.
+            Choose a path based on your current reality.
           </h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            One direct, one realistic, one alternative. Choose what matches the
-            life you can actually live for the next 3 months.
+            Each path has different timelines, risks, and outcomes.
           </p>
         </div>
 

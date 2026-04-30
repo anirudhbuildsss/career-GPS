@@ -49,13 +49,13 @@ export function RoadmapVisual() {
 
         {/* Floating cards */}
         <div className="absolute left-6 top-8 flex items-center gap-2 rounded-xl border border-border bg-background/90 px-3 py-2 text-xs font-medium shadow-soft animate-[float_5s_ease-in-out_infinite]">
-          <Target className="h-3.5 w-3.5 text-primary" /> Goal locked
+          <Target className="h-3.5 w-3.5 text-primary" /> Profile analyzed
         </div>
         <div className="absolute right-6 top-1/3 flex items-center gap-2 rounded-xl border border-border bg-background/90 px-3 py-2 text-xs font-medium shadow-soft animate-[float_6s_ease-in-out_infinite_0.6s]">
-          <Sparkles className="h-3.5 w-3.5 text-success" /> 12 skill gaps found
+          <Sparkles className="h-3.5 w-3.5 text-success" /> Skill gaps identified
         </div>
         <div className="absolute bottom-8 left-1/4 flex items-center gap-2 rounded-xl border border-border bg-background/90 px-3 py-2 text-xs font-medium shadow-soft animate-[float_7s_ease-in-out_infinite_1.2s]">
-          <MapPin className="h-3.5 w-3.5 text-primary-glow" /> 3 paths mapped
+          <MapPin className="h-3.5 w-3.5 text-primary-glow" /> Career paths generated
         </div>
       </div>
 
