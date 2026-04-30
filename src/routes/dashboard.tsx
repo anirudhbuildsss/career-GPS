@@ -1,134 +1,224 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Sparkles, TrendingUp, Target, MapPinned } from "lucide-react";
+import { ArrowRight, AlertTriangle, XCircle, Clock } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       { title: "Your Assessment · CareerGPS" },
-      { name: "description", content: "Here's where you stand and where you can go next." },
+      { name: "description", content: "An honest verdict on where you stand for your target role." },
     ],
   }),
   component: Dashboard,
 });
 
-const skillData = [
-  { name: "Python", you: 60, market: 75 },
-  { name: "DSA", you: 45, market: 70 },
-  { name: "System Design", you: 30, market: 65 },
-  { name: "SQL", you: 70, market: 60 },
-  { name: "Web Dev", you: 80, market: 72 },
+type Skill = { name: string; you: number; market: number };
+
+const skills: Skill[] = [
+  { name: "Python", you: 2, market: 4 },
+  { name: "System Design", you: 0, market: 3 },
+  { name: "Databases (SQL)", you: 2, market: 4 },
+  { name: "DSA", you: 2, market: 4 },
+  { name: "APIs & Frameworks", you: 1, market: 4 },
+  { name: "Git & Deployment", you: 3, market: 3 },
 ];
 
-const paths = [
-  { title: "Backend Engineer", match: 78, salary: "₹8–14 LPA", roles: 1240 },
-  { title: "Data Analyst", match: 64, salary: "₹6–11 LPA", roles: 980 },
-  { title: "Full Stack Engineer", match: 71, salary: "₹7–13 LPA", roles: 1560 },
+const reasons = [
+  {
+    title: "Projects don't show real-world backend systems",
+    detail: "Tutorials and clones don't signal production thinking.",
+  },
+  {
+    title: "No use of frameworks",
+    detail: "Django, Express, or Spring are expected baseline tools.",
+  },
+  {
+    title: "Resume lacks impact-based descriptions",
+    detail: "Replace responsibilities with measurable outcomes.",
+  },
+  {
+    title: "Weak proof of problem-solving",
+    detail: "No DSA portfolio, contest history, or system breakdowns.",
+  },
 ];
+
+function gapState(you: number, market: number) {
+  const gap = market - you;
+  if (gap <= 0) return { label: "Strong", color: "success", bar: "bg-success" };
+  if (gap <= 1) return { label: "Close", color: "warning", bar: "bg-yellow-500" };
+  return { label: "Gap", color: "destructive", bar: "bg-destructive" };
+}
 
 function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-6 pt-28 pb-20">
-        <div className="flex items-center gap-2 text-xs font-medium text-primary">
-          <Sparkles className="h-3.5 w-3.5" /> Assessment complete
-        </div>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          Here's where you stand
-        </h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          A snapshot based on what you told us. Not a verdict — a starting point.
-        </p>
-
-        {/* Stats */}
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {[
-            { icon: Target, label: "Profile strength", value: "62/100", hint: "Solid base" },
-            { icon: TrendingUp, label: "Market fit", value: "Backend", hint: "Best match" },
-            { icon: MapPinned, label: "Realistic paths", value: "3", hint: "Ranked for you" },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-soft"
-            >
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                <s.icon className="h-4 w-4 text-primary" /> {s.label}
-              </div>
-              <div className="mt-2 font-display text-2xl font-semibold">{s.value}</div>
-              <div className="text-xs text-muted-foreground">{s.hint}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Skills vs market */}
-        <section className="mt-10 rounded-3xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-semibold">Your skills vs the market</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Where you're ahead, where you need to catch up.
+      <main className="mx-auto max-w-5xl px-6 pt-24 pb-24">
+        {/* Verdict */}
+        <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+          <div className="inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive">
+            <AlertTriangle className="h-3.5 w-3.5" /> Honest verdict
+          </div>
+          <h1 className="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            You are currently{" "}
+            <span className="text-destructive">not competitive</span> for{" "}
+            Backend Engineer roles.
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+            You are close in some areas, but key gaps are holding you back.
           </p>
-          <div className="mt-6 space-y-5">
-            {skillData.map((s) => (
-              <div key={s.name}>
-                <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="font-medium">{s.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    You {s.you}% · Market {s.market}%
-                  </span>
-                </div>
-                <div className="relative h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-muted-foreground/30"
-                    style={{ width: `${s.market}%` }}
-                  />
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-[image:var(--gradient-primary)]"
-                    style={{ width: `${s.you}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <Stat label="Profile fit" value="34%" tone="bad" />
+            <Stat label="Critical gaps" value="3" tone="warn" />
+            <Stat label="Time to job-ready" value="8–10 wks" tone="good" />
           </div>
         </section>
 
-        {/* Paths */}
-        <section className="mt-10">
-          <h2 className="font-display text-2xl font-semibold">Realistic paths for you</h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {paths.map((p) => (
+        {/* Skills */}
+        <section className="mt-14 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-100">
+          <h2 className="font-display text-2xl font-semibold">Skill gap breakdown</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your level vs what the market actually expects.
+          </p>
+          <div className="mt-6 space-y-5 rounded-3xl border border-border bg-card p-6 sm:p-8">
+            {skills.map((s) => {
+              const state = gapState(s.you, s.market);
+              return (
+                <div key={s.name}>
+                  <div className="mb-2 flex items-center justify-between text-sm">
+                    <span className="font-medium">{s.name}</span>
+                    <span className="flex items-center gap-3 text-xs">
+                      <span className="text-muted-foreground">
+                        You {s.you}/5 · Market {s.market}/5
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-semibold ${
+                          state.color === "success"
+                            ? "bg-success/15 text-success"
+                            : state.color === "warning"
+                            ? "bg-yellow-500/15 text-yellow-600 dark:text-yellow-400"
+                            : "bg-destructive/15 text-destructive"
+                        }`}
+                      >
+                        {state.label}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="relative h-2.5 overflow-hidden rounded-full bg-muted">
+                    {/* market line */}
+                    <div
+                      className="absolute inset-y-0 w-0.5 bg-foreground/50"
+                      style={{ left: `${(s.market / 5) * 100}%` }}
+                    />
+                    <div
+                      className={`absolute inset-y-0 left-0 rounded-full transition-all ${state.bar}`}
+                      style={{ width: `${(s.you / 5) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+            <div className="flex items-center gap-4 pt-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-destructive" /> Gap
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-yellow-500" /> Close
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-success" /> Strong
+              </span>
+              <span className="ml-auto flex items-center gap-1.5">
+                <span className="h-3 w-0.5 bg-foreground/50" /> Market bar
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Why rejected */}
+        <section className="mt-14 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200">
+          <h2 className="font-display text-2xl font-semibold">
+            Why you're getting rejected
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The patterns recruiters notice in 30 seconds.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {reasons.map((r) => (
               <div
-                key={p.title}
-                className="group rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant"
+                key={r.title}
+                className="group rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-destructive/40"
               >
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                    {p.match}% match
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+                    <XCircle className="h-4 w-4" />
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <div>
+                    <div className="font-semibold leading-snug">{r.title}</div>
+                    <div className="mt-1 text-sm text-muted-foreground">
+                      {r.detail}
+                    </div>
+                  </div>
                 </div>
-                <h3 className="mt-3 font-display text-lg font-semibold">{p.title}</h3>
-                <div className="mt-2 text-sm text-muted-foreground">{p.salary}</div>
-                <div className="text-xs text-muted-foreground">{p.roles} open roles</div>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="mt-12 flex flex-wrap items-center gap-3 rounded-3xl border border-border bg-[image:var(--gradient-mesh)]/30 bg-card/40 p-6 backdrop-blur">
-          <div className="flex-1">
-            <h3 className="font-display text-lg font-semibold">This is a sample view</h3>
-            <p className="text-sm text-muted-foreground">
-              Real assessments will be personalized once backend is connected.
-            </p>
+        {/* Path forward */}
+        <section className="mt-14 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-300">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-mesh)]/20 bg-card p-8 sm:p-10">
+            <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-primary/20 blur-3xl" />
+            <div className="relative">
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <Clock className="h-3.5 w-3.5" /> Path forward
+              </div>
+              <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">
+                You can become job-ready in about 8 to 10 weeks
+                <span className="text-muted-foreground"> — with a focused plan.</span>
+              </h2>
+              <p className="mt-3 max-w-xl text-muted-foreground">
+                No fluff. No 50-hour courses. A weekly system built around the
+                gaps above.
+              </p>
+              <Link
+                to="/paths"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:scale-[1.02] hover:shadow-elegant"
+              >
+                View my career paths <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <Link
-            to="/onboarding"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:scale-[1.03]"
-          >
-            Refine my profile
-          </Link>
-        </div>
+        </section>
       </main>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: "good" | "warn" | "bad";
+}) {
+  const toneCls =
+    tone === "good"
+      ? "text-success"
+      : tone === "warn"
+      ? "text-yellow-600 dark:text-yellow-400"
+      : "text-destructive";
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {label}
+      </div>
+      <div className={`mt-1 font-display text-2xl font-semibold ${toneCls}`}>
+        {value}
+      </div>
     </div>
   );
 }
