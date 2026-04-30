@@ -86,6 +86,19 @@ function gapState(you: number, market: number) {
 }
 
 function Dashboard() {
+  const [activeReason, setActiveReason] = useState<Reason | null>(null);
+
+  useEffect(() => {
+    if (!activeReason) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActiveReason(null);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [activeReason]);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -182,22 +195,27 @@ function Dashboard() {
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {reasons.map((r) => (
-              <div
+              <button
                 key={r.title}
-                className="group rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-destructive/40"
+                type="button"
+                onClick={() => setActiveReason(r)}
+                className="group rounded-2xl border border-border bg-card p-5 text-left transition-all hover:-translate-y-0.5 hover:border-destructive/40 hover:shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
                     <XCircle className="h-4 w-4" />
                   </span>
-                  <div>
+                  <div className="flex-1">
                     <div className="font-semibold leading-snug">{r.title}</div>
                     <div className="mt-1 text-sm text-muted-foreground">
                       {r.detail}
                     </div>
+                    <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                      See how to fix this <ArrowRight className="h-3 w-3" />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </section>
