@@ -67,8 +67,8 @@ function Index() {
               , not guesswork.
             </h1>
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Fun fact: this is not AstroTalk or astrology predictions. No luck. No vibes.
-              Just real signals from your skills, your background, and the market.
+              This is not astrology predictions. No luck. Just real signals from your
+              skills, your background, and the market.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link

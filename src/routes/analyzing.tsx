@@ -34,6 +34,7 @@ function Analyzing() {
       if (elapsed >= total) {
         clearInterval(id);
         setDone(true);
+        setTimeout(() => navigate({ to: "/dashboard" }), 900);
       }
     }, 80);
     return () => clearInterval(id);
@@ -96,10 +97,10 @@ function Analyzing() {
 
         {done && (
           <Link
-            to="/"
+            to="/dashboard"
             className="mt-8 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:scale-[1.03] hover:shadow-glow animate-in fade-in slide-in-from-bottom-2 duration-500"
           >
-            View my map →
+            View my assessment →
           </Link>
         )}
       </div>
