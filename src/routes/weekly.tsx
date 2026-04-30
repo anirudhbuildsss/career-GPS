@@ -6,17 +6,19 @@ import { Navbar } from "@/components/Navbar";
 export const Route = createFileRoute("/weekly")({
   head: () => ({
     meta: [
-      { title: "Week 2 plan · CareerGPS" },
+      { title: "Week 1 plan · CareerGPS" },
       { name: "description", content: "Your weekly execution dashboard." },
     ],
   }),
   component: WeeklyPage,
 });
 
+// Week 1 sits inside Phase 1 (Foundation) of the roadmap.
+// Tasks here mirror that phase so the system feels consistent.
 const initialTasks = [
-  { id: "t1", title: "Build REST API project", detail: "Auth + CRUD + deploy", done: true },
-  { id: "t2", title: "Solve 20 DSA problems", detail: "Focus: arrays & hashmaps", done: false },
-  { id: "t3", title: "Apply to 10 jobs", detail: "Tailored resume per role", done: false },
+  { id: "t1", title: "Learn fundamentals", detail: "HTTP, REST, auth basics", done: false },
+  { id: "t2", title: "Practice basics", detail: "Arrays, strings, hashmaps — 10 problems", done: false },
+  { id: "t3", title: "Start small project", detail: "Scaffold a notes API or URL shortener", done: false },
 ];
 
 function WeeklyPage() {
