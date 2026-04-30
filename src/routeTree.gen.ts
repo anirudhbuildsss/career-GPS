@@ -9,11 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WeeklyRouteImport } from './routes/weekly'
+import { Route as RoadmapRouteImport } from './routes/roadmap'
+import { Route as PathsRouteImport } from './routes/paths'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AnalyzingRouteImport } from './routes/analyzing'
 import { Route as IndexRouteImport } from './routes/index'
 
+const WeeklyRoute = WeeklyRouteImport.update({
+  id: '/weekly',
+  path: '/weekly',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapRoute = RoadmapRouteImport.update({
+  id: '/roadmap',
+  path: '/roadmap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PathsRoute = PathsRouteImport.update({
+  id: '/paths',
+  path: '/paths',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -40,12 +58,18 @@ export interface FileRoutesByFullPath {
   '/analyzing': typeof AnalyzingRoute
   '/dashboard': typeof DashboardRoute
   '/onboarding': typeof OnboardingRoute
+  '/paths': typeof PathsRoute
+  '/roadmap': typeof RoadmapRoute
+  '/weekly': typeof WeeklyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analyzing': typeof AnalyzingRoute
   '/dashboard': typeof DashboardRoute
   '/onboarding': typeof OnboardingRoute
+  '/paths': typeof PathsRoute
+  '/roadmap': typeof RoadmapRoute
+  '/weekly': typeof WeeklyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +77,38 @@ export interface FileRoutesById {
   '/analyzing': typeof AnalyzingRoute
   '/dashboard': typeof DashboardRoute
   '/onboarding': typeof OnboardingRoute
+  '/paths': typeof PathsRoute
+  '/roadmap': typeof RoadmapRoute
+  '/weekly': typeof WeeklyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/analyzing' | '/dashboard' | '/onboarding'
+  fullPaths:
+    | '/'
+    | '/analyzing'
+    | '/dashboard'
+    | '/onboarding'
+    | '/paths'
+    | '/roadmap'
+    | '/weekly'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analyzing' | '/dashboard' | '/onboarding'
-  id: '__root__' | '/' | '/analyzing' | '/dashboard' | '/onboarding'
+  to:
+    | '/'
+    | '/analyzing'
+    | '/dashboard'
+    | '/onboarding'
+    | '/paths'
+    | '/roadmap'
+    | '/weekly'
+  id:
+    | '__root__'
+    | '/'
+    | '/analyzing'
+    | '/dashboard'
+    | '/onboarding'
+    | '/paths'
+    | '/roadmap'
+    | '/weekly'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,10 +116,34 @@ export interface RootRouteChildren {
   AnalyzingRoute: typeof AnalyzingRoute
   DashboardRoute: typeof DashboardRoute
   OnboardingRoute: typeof OnboardingRoute
+  PathsRoute: typeof PathsRoute
+  RoadmapRoute: typeof RoadmapRoute
+  WeeklyRoute: typeof WeeklyRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/weekly': {
+      id: '/weekly'
+      path: '/weekly'
+      fullPath: '/weekly'
+      preLoaderRoute: typeof WeeklyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap': {
+      id: '/roadmap'
+      path: '/roadmap'
+      fullPath: '/roadmap'
+      preLoaderRoute: typeof RoadmapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paths': {
+      id: '/paths'
+      path: '/paths'
+      fullPath: '/paths'
+      preLoaderRoute: typeof PathsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -107,6 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyzingRoute: AnalyzingRoute,
   DashboardRoute: DashboardRoute,
   OnboardingRoute: OnboardingRoute,
+  PathsRoute: PathsRoute,
+  RoadmapRoute: RoadmapRoute,
+  WeeklyRoute: WeeklyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
