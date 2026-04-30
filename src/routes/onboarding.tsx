@@ -250,8 +250,8 @@ function Onboarding() {
             ) : (
               <button
                 onClick={submit}
-                disabled={submitting}
-                className="group inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-primary)] px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-elegant transition-all hover:scale-[1.03] hover:shadow-glow disabled:opacity-70"
+                disabled={submitting || !canNext}
+                className="group inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-primary)] px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-elegant transition-all hover:scale-[1.03] hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Analyze My Profile
