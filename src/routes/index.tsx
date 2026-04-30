@@ -93,10 +93,10 @@ function Index() {
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-12 max-w-2xl">
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">
-              Built like a system. Not a guru.
+              Built as a system. Not advice.
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Three things CareerGPS actually does — and three things it refuses to do.
+              We analyze your profile, compare it with real market data, and guide your next steps.
             </p>
           </div>
           <div className="grid gap-5 md:grid-cols-3">
