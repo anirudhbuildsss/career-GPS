@@ -1,10 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Compass, User } from "lucide-react";
-import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
 
   // Hide "Get Started" once user has entered the flow
@@ -15,13 +13,6 @@ export function Navbar() {
     pathname.startsWith("/paths") ||
     pathname.startsWith("/roadmap") ||
     pathname.startsWith("/weekly");
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <header className="relative z-50">
