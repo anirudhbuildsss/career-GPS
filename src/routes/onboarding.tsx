@@ -637,9 +637,9 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
   );
 }
 
-/* ---------- AUTH MODAL ---------- */
+/* ---------- AUTH GATE (FULL SCREEN) ---------- */
 function AuthModal({
-  onClose,
+  onClose: _onClose,
   onContinue,
   loading,
 }: {
@@ -647,35 +647,25 @@ function AuthModal({
   onContinue: () => void;
   loading: boolean;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
+  // No close, no escape — auth is required to view analysis.
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 px-4 backdrop-blur-sm animate-in fade-in duration-200 sm:items-center">
-      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-elegant animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Close"
-        >
-          <X className="h-4 w-4" />
-        </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background px-6 animate-in fade-in duration-300">
+      <div className="absolute inset-0 bg-[image:var(--gradient-hero)]" />
+      <div className="absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[120px]" />
 
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[image:var(--gradient-primary)] text-primary-foreground shadow-glow">
-          <Check className="h-5 w-5" />
+      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card/90 p-8 text-center shadow-elegant backdrop-blur-xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-500 sm:p-10">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[image:var(--gradient-primary)] text-primary-foreground shadow-glow">
+          <Check className="h-6 w-6" />
         </div>
 
-        <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight">
-          Save your analysis
+        <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight">
+          Create your account to see your analysis
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create an account to access your results and track your progress.
+        <p className="mt-2 text-sm text-muted-foreground">
+          Your results are ready. Create an account to view and track your progress.
         </p>
 
-        <div className="mt-6 space-y-2.5">
+        <div className="mt-7 space-y-2.5 text-left">
           <button
             onClick={onContinue}
             disabled={loading}
@@ -691,6 +681,10 @@ function AuthModal({
             <Mail className="h-4 w-4" /> Continue with Email
           </button>
         </div>
+
+        <p className="mt-6 text-xs text-muted-foreground">
+          We use your account to save and sync your roadmap across devices.
+        </p>
       </div>
     </div>
   );
