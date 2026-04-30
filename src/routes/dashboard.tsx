@@ -246,6 +246,50 @@ function Dashboard() {
           </div>
         </section>
       </main>
+
+      {activeReason && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 backdrop-blur-sm animate-in fade-in duration-200 sm:items-center"
+          onClick={() => setActiveReason(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-3xl border border-border bg-card p-7 shadow-elegant animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+          >
+            <button
+              onClick={() => setActiveReason(null)}
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+              <XCircle className="h-5 w-5" />
+            </div>
+            <h3 className="mt-4 font-display text-xl font-semibold tracking-tight">
+              {activeReason.title}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {activeReason.explanation}
+            </p>
+
+            <div className="mt-6">
+              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+                <Lightbulb className="h-3.5 w-3.5" /> How to fix it
+              </div>
+              <ul className="space-y-2.5">
+                {activeReason.tips.map((t) => (
+                  <li key={t} className="flex items-start gap-2.5 text-sm">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                    <span className="text-foreground/90">{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
