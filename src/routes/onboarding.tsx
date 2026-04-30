@@ -553,7 +553,7 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
       </p>
 
       <div className="mt-8 space-y-5">
-        <Field label="Upload Resume">
+        <Field label="Upload Resume / CV">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -561,10 +561,10 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
           >
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">
-                {form.resumeName || "Choose a PDF file"}
+                {form.resumeName || "Choose a Resume or CV file"}
               </span>
               <span className="text-xs text-muted-foreground">
-                PDF, DOC, or DOCX
+                PDF, DOC, or DOCX · either a resume or a CV works
               </span>
             </span>
             <span className="shrink-0 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold">
