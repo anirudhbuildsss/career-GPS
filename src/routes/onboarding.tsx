@@ -4,12 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Github,
   Loader2,
   Mail,
   Search,
-  Upload,
-  X,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Slider } from "@/components/ui/slider";
