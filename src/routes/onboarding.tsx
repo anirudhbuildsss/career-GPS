@@ -167,8 +167,33 @@ function Onboarding() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
   }, [form]);
 
+  // Load skills when role is selected (and not yet populated for that role)
+  useEffect(() => {
+    if (!form.goal) return;
+    const expected = skillsForRole(form.goal);
+    const current = Object.keys(form.skills);
+    const sameSet =
+      current.length === expected.length &&
+      expected.every((s) => current.includes(s));
+    if (!sameSet) {
+      setForm((f) => ({
+        ...f,
+        skills: Object.fromEntries(expected.map((s) => [s, f.skills[s] ?? 2])),
+      }));
+    }
+  }, [form.goal]);
+
+  const [analyzeError, setAnalyzeError] = useState("");
+
   const canNext = useMemo(() => {
     if (step === 0) return form.category !== "" && form.goal.trim().length > 1;
+    if (step === 1)
+      return (
+        form.degree.trim() !== "" &&
+        (form.college.trim() !== "" || form.tier !== "" || form.experience !== "")
+      );
+    if (step === 2) return true; // optional
+    if (step === 3) return Object.keys(form.skills).length > 0;
     return true;
   }, [step, form]);
 
@@ -176,6 +201,12 @@ function Onboarding() {
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
   const submit = () => {
+    // Prevent empty analysis
+    if (!form.goal || Object.keys(form.skills).length === 0) {
+      setAnalyzeError("Please complete required fields: role and at least one skill rating.");
+      return;
+    }
+    setAnalyzeError("");
     setShowAuth(true);
   };
 
