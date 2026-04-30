@@ -94,7 +94,43 @@ const EXPERIENCE = [
   "Built projects / freelance work",
 ];
 
-const DEFAULT_SKILLS = ["Communication", "Problem Solving", "Tools of your field", "Domain Knowledge", "Teamwork"];
+const DEFAULT_SKILLS = ["Communication", "Problem Solving", "Domain Knowledge", "Teamwork"];
+
+// Skills mapped per role — load only after role is selected
+const SKILLS_BY_ROLE: Record<string, string[]> = {
+  "Backend Engineer": ["DSA", "APIs", "Databases", "System Design"],
+  "Frontend Engineer": ["HTML/CSS", "JavaScript", "React", "UI Fundamentals"],
+  "Full Stack Engineer": ["Frontend Basics", "Backend Basics", "Databases", "Deployment"],
+  "Data Analyst": ["SQL", "Excel", "Data Visualization", "Statistics"],
+  "Data Scientist": ["Python", "Statistics", "Machine Learning", "SQL"],
+  "ML Engineer": ["Python", "ML Algorithms", "Deep Learning", "MLOps"],
+  "Mobile Developer": ["Mobile Frameworks", "UI Design", "APIs", "App Deployment"],
+  "DevOps Engineer": ["Linux", "CI/CD", "Cloud (AWS/GCP)", "Docker/Kubernetes"],
+
+  "Product Manager": ["Product Sense", "User Research", "Analytics", "Communication"],
+  "Marketing Manager": ["Brand Strategy", "Content", "SEO/SEM", "Analytics"],
+  "Sales Associate": ["Outreach", "Negotiation", "CRM Tools", "Communication"],
+  "Business Analyst": ["Excel", "SQL", "Data Visualization", "Requirements Gathering"],
+  "Growth Manager": ["Funnel Analysis", "Experimentation", "SEO", "Analytics"],
+  "Strategy Consultant": ["Problem Structuring", "Market Research", "Excel", "Storytelling"],
+
+  "UI/UX Designer": ["UI Design", "UX Research", "Figma / Tools", "Portfolio Quality"],
+  "Graphic Designer": ["Typography", "Layout", "Adobe Suite", "Portfolio Quality"],
+  "Product Designer": ["UI Design", "UX Research", "Prototyping", "Design Systems"],
+  "Content Writer": ["Writing Quality", "SEO Basics", "Research", "Editing"],
+  "Video Editor": ["Editing Tools", "Storytelling", "Motion Basics", "Portfolio"],
+  "Brand Designer": ["Identity Design", "Typography", "Adobe Suite", "Portfolio"],
+
+  "Operations Analyst": ["Excel", "SQL", "Process Mapping", "Communication"],
+  "Project Manager": ["Planning", "Stakeholder Mgmt", "Tools (Jira/Asana)", "Communication"],
+  "Customer Success": ["Communication", "CRM Tools", "Problem Solving", "Empathy"],
+  "HR Associate": ["Communication", "Recruiting Basics", "HR Tools", "Empathy"],
+  "Supply Chain Analyst": ["Excel", "SQL", "Logistics Basics", "Process Analysis"],
+};
+
+function skillsForRole(role: string): string[] {
+  return SKILLS_BY_ROLE[role] ?? DEFAULT_SKILLS;
+}
 
 const initialForm: Form = {
   category: "",
@@ -105,7 +141,7 @@ const initialForm: Form = {
   experience: "",
   github: "",
   resumeName: "",
-  skills: Object.fromEntries(DEFAULT_SKILLS.map((s) => [s, 2])),
+  skills: {},
 };
 
 const STEPS = ["Goal", "Background", "Work", "Skills"] as const;
