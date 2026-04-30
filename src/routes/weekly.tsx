@@ -39,13 +39,13 @@ function WeeklyPage() {
         <div className="flex flex-wrap items-end justify-between gap-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Calendar className="h-3.5 w-3.5" /> Week 2 of 8
+              <Calendar className="h-3.5 w-3.5" /> Week 1 of 8 · Phase 1 — Foundation
             </div>
             <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
               This week's plan.
             </h1>
             <p className="mt-2 text-muted-foreground">
-              Three things. Done is better than perfect.
+              Three things. Build the muscle. No shortcuts.
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card px-5 py-3 text-right">
