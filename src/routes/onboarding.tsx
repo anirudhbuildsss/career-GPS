@@ -108,7 +108,7 @@ const initialForm: Form = {
   skills: Object.fromEntries(DEFAULT_SKILLS.map((s) => [s, 2])),
 };
 
-const STEPS = ["Goal", "Background", "Your work", "Skills"] as const;
+const STEPS = ["Goal", "Background", "Work", "Skills"] as const;
 
 function Onboarding() {
   const navigate = useNavigate();
@@ -211,41 +211,57 @@ function Onboarding() {
 }
 
 function Stepper({ step }: { step: number }) {
-  const pct = ((step + 1) / STEPS.length) * 100;
   return (
     <div>
-      <div className="flex items-center justify-between text-xs font-medium">
+      <div className="mb-4 flex items-center justify-between text-xs font-medium">
         <span className="text-muted-foreground">
           Step <span className="text-foreground">{step + 1}</span> of {STEPS.length}
         </span>
-        <span className="text-primary">{STEPS[step]}</span>
+        <span className="font-semibold text-primary">{STEPS[step]}</span>
       </div>
-      <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-muted">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-[image:var(--gradient-primary)] transition-all duration-700"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <div className="mt-3 hidden grid-cols-4 gap-2 sm:grid">
+      <div className="flex items-center gap-2 sm:gap-3">
         {STEPS.map((label, i) => {
           const done = i < step;
           const active = i === step;
           return (
-            <div key={label} className="flex items-center gap-2 text-[11px]">
-              <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-bold transition-all ${
-                  done
-                    ? "border-success bg-success text-success-foreground"
-                    : active
-                    ? "border-primary bg-primary text-primary-foreground scale-110"
-                    : "border-border bg-card text-muted-foreground"
-                }`}
-              >
-                {done ? <Check className="h-3 w-3" /> : i + 1}
-              </span>
-              <span className={active ? "text-foreground font-medium" : "text-muted-foreground"}>
-                {label}
-              </span>
+            <div key={label} className="flex flex-1 items-center gap-2 sm:gap-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition-all ${
+                      done
+                        ? "border-success bg-success text-success-foreground"
+                        : active
+                        ? "border-primary bg-primary text-primary-foreground shadow-glow"
+                        : "border-border bg-card text-muted-foreground"
+                    }`}
+                  >
+                    {done ? <Check className="h-3 w-3" /> : i + 1}
+                  </span>
+                  <span
+                    className={`truncate text-xs sm:text-sm transition-colors ${
+                      active
+                        ? "font-semibold text-foreground"
+                        : done
+                        ? "font-medium text-foreground/80"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      done
+                        ? "w-full bg-success"
+                        : active
+                        ? "w-full bg-[image:var(--gradient-primary)]"
+                        : "w-0 bg-primary"
+                    }`}
+                  />
+                </div>
+              </div>
             </div>
           );
         })}
@@ -457,27 +473,29 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
   return (
     <div>
       <h2 className="font-display text-3xl font-semibold tracking-tight">
-        Show us what you've worked on
+        Show us your work
       </h2>
       <p className="mt-2 text-muted-foreground">
-        This helps us understand your actual skill level.
+        Used to evaluate your real skill level.
       </p>
 
       <div className="mt-8 space-y-5">
-        <Field label="Resume (optional)">
+        <Field label="Upload Resume">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="group flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-background/60 px-4 py-10 text-center transition-all hover:border-primary hover:bg-primary/5"
+            className="flex w-full items-center justify-between gap-4 rounded-2xl border border-dashed border-border bg-background/60 px-5 py-5 text-left transition-all hover:border-primary hover:bg-primary/5"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform group-hover:scale-110">
-              <Upload className="h-5 w-5" />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-medium">
+                {form.resumeName || "Choose a PDF file"}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                PDF, DOC, or DOCX
+              </span>
             </span>
-            <span className="text-sm font-medium">
-              {form.resumeName || "Click to upload resume (PDF)"}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Don't have a resume yet? No problem.
+            <span className="shrink-0 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold">
+              Browse
             </span>
             <input
               ref={fileRef}
@@ -492,16 +510,13 @@ function StepUpload({ form, setForm }: { form: Form; setForm: (f: Form) => void 
           </button>
         </Field>
 
-        <Field label="GitHub / Portfolio link (optional)">
-          <div className="relative">
-            <Github className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={form.github}
-              onChange={(e) => setForm({ ...form, github: e.target.value })}
-              placeholder="https://github.com/yourname"
-              className="w-full rounded-xl border border-border bg-background py-3 pl-11 pr-4 text-sm outline-none ring-primary/30 transition-all focus:ring-4"
-            />
-          </div>
+        <Field label="GitHub / Portfolio link">
+          <input
+            value={form.github}
+            onChange={(e) => setForm({ ...form, github: e.target.value })}
+            placeholder="https://github.com/yourname"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none ring-primary/30 transition-all focus:ring-4"
+          />
         </Field>
       </div>
     </div>
@@ -517,10 +532,10 @@ function StepSkills({ form, setForm }: { form: Form; setForm: (f: Form) => void 
   return (
     <div>
       <h2 className="font-display text-3xl font-semibold tracking-tight">
-        Rate your skills honestly
+        Rate your current level.
       </h2>
       <p className="mt-2 text-muted-foreground">
-        There's no right answer. We'll compare this with real data.
+        We'll compare it with real market expectations.
       </p>
 
       <div className="mt-8 grid gap-4">
@@ -584,7 +599,7 @@ function AuthModal({
           Save your analysis
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Create an account to view and track your progress.
+          Create an account to access your results and track your progress.
         </p>
 
         <div className="mt-6 space-y-2.5">
@@ -603,14 +618,6 @@ function AuthModal({
             <Mail className="h-4 w-4" /> Continue with Email
           </button>
         </div>
-
-        <button
-          onClick={onContinue}
-          disabled={loading}
-          className="mt-4 w-full text-center text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-        >
-          Skip for now — just show me the results
-        </button>
       </div>
     </div>
   );
